@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flying Game</title>
+    <style>
+        body { margin: 0; overflow: hidden; }
+        canvas { background: skyblue; display: block; margin: auto; }
+    </style>
+</head>
+<body>
+    <canvas id="gameCanvas"></canvas>
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+         
+        let plane = { x: canvas.width / 2, y: canvas.height / 2, width: 50, height: 50, speed: 5 };
+        let score = 0;
+        let obstacles = [];  
+         
+        function createObstacle() {
+            const obstacle = {
+                x: canvas.width,
+                y: Math.random() * canvas.height,
+                width: 30,
+                height: 30
+            };
+            obstacles.push(obstacle);
+        }
+         
+        function drawPlane() {
+            ctx.fillStyle = 'red';
+            ctx.fillRect(plane.x, plane.y, plane.width, plane.height);
+        }
+         
+        function drawObstacles() {
+            ctx.fillStyle = 'black';
+            obstacles.forEach(obstacle => {
+                ctx.fillRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
+            });
+        }
+         
+        function updateObstacles() {
+            obstacles.forEach(obstacle => {
+                obstacle.x -= 5;
+                // Remove obstacles that are off screen
+                if (obstacle.x + obstacle.width < 0) {
+                    score++;
+                    obstacles.shift();
+                }
+            });
+        }
+         
+        function handleCollision() {
+            obstacles.forEach(obstacle => {
+                if (plane.x < obstacle.x + obstacle.width &&
+                    plane.x + plane.width > obstacle.x &&
+                    plane.y < obstacle.y + obstacle.height &&
+                    plane.y + plane.height > obstacle.y) {
+                    alert('Game Over! Your score: ' + score);
+                    document.location.reload();
+                }
+            });
+        }
+         
+        function drawScore() {
+            ctx.fillStyle = 'black';
+            ctx.font = '20px Arial';
+            ctx.fillText('Score: ' + score, 10, 30);
+        }
+         
+        function gameLoop() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawPlane();
+            drawObstacles();
+            updateObstacles();
+            handleCollision();
+            drawScore();
+            requestAnimationFrame(gameLoop);
+        }
+         
+        document.addEventListener('keydown', e => {
+            switch (e.key) {
+                case 'ArrowUp':
+                    plane.y = Math.max(0, plane.y - plane.speed);
+                    break;
+                case 'ArrowDown':
+                    plane.y = Math.min(canvas.height - plane.height, plane.y + plane.speed);
+                    break;
+                case 'ArrowLeft':
+                    plane.x = Math.max(0, plane.x - plane.speed);
+                    break;
+                case 'ArrowRight':
+                    plane.x = Math.min(canvas.width - plane.width, plane.x + plane.speed);
+                    break;
+            }
+        });
+         
+        setInterval(createObstacle, 1500);
+        gameLoop();
+    </script>
+</body>
+</html>
